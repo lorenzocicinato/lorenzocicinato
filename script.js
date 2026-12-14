@@ -60,7 +60,7 @@
   if (document.documentElement.dataset.view === "home") {
     document.documentElement.classList.add("intro");
 
-    const wide = window.matchMedia("(min-width: 1024px)");
+    const wide = window.matchMedia("(orientation: landscape)");
 
     document.addEventListener("animationend", (e) => {
       const last = wide.matches ? e.animationName === "intro-from-center-tag" : e.target.matches(".footer");
@@ -90,5 +90,25 @@
     if (document.fonts) document.fonts.ready.then(placeIntroTexts);
     window.addEventListener("resize", placeIntroTexts);
   }
+
+  const tabletLandscape = window.matchMedia("(min-width: 600px) and (min-height: 600px) and (orientation: landscape)");
+  const checkAbout = () => {
+    const root = document.documentElement;
+    const bio = document.querySelector(".about-text > div");
+    if (!bio || !tabletLandscape.matches) {
+      root.classList.remove("center-about");
+      return;
+    }
+    const cs = getComputedStyle(root);
+    const lh = parseFloat(cs.getPropertyValue("--lh")) || 16;
+    const margin = parseFloat(cs.getPropertyValue("--margin")) || 20;
+    const small = parseFloat(cs.getPropertyValue("--fs-small")) || 10;
+    const footerTop = window.innerHeight - margin - small;
+    const bioBottom = window.innerHeight / 2 - lh / 2 + bio.offsetHeight;
+    root.classList.toggle("center-about", bioBottom > footerTop - 20);
+  };
+  document.addEventListener("DOMContentLoaded", checkAbout);
+  if (document.fonts) document.fonts.ready.then(checkAbout);
+  window.addEventListener("resize", checkAbout);
   document.addEventListener("DOMContentLoaded", () => render());
 })();

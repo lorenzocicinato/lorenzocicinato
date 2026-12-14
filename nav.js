@@ -1,5 +1,5 @@
 (() => {
-  const PAD = 10;
+  const PAD = 1;
 
   document.addEventListener("mousemove", (e) => {
     const nav = document.querySelector(".nav");

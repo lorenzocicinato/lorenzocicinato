@@ -1,5 +1,6 @@
 :root {
   --cols: 16;
+  --text-col: 2 / -2;
   --margin: 20px;
   --gap: 20px;
 
@@ -41,6 +42,7 @@
   --reel-fit: 1;
   --reel-inset: 60px;
   --reel-blur: 12px;
+  --reel-veil: 0.5;
 }
 
 *,
@@ -109,6 +111,8 @@ a {
 .nav a {
   position: relative;
   z-index: 1;
+  padding: 6px 10px;
+  margin: -6px -10px;
   color: var(--grey);
   transition: color var(--half) ease;
 }
@@ -157,7 +161,7 @@ main {
 }
 
 .col-left {
-  grid-column: 2 / span 7;
+  grid-column: 2 / span 5;
 }
 
 .col-right {
@@ -218,6 +222,7 @@ html[data-view="about"] [data-views~="about"] {
 }
 
 .footer {
+  grid-row: 2;
   display: flex;
   justify-content: center;
   gap: 12px;
@@ -260,7 +265,7 @@ html.intro .footer {
   from { transform: translateX(var(--intro-tag-x, 0px)); }
 }
 
-@media (min-width: 1024px) {
+@media (orientation: landscape) {
   :root {
     --intro-ui-delay: 1.6s;
     --intro-reel-delay: 2.2s;
@@ -293,12 +298,16 @@ html.intro .footer {
   grid-column: 7 / span 4;
   position: relative;
   margin-block: var(--reel-inset);
-  transition: filter var(--page-transition) ease;
+  opacity: calc(1 - var(--reel-veil-home));
+  transition:
+    filter var(--page-transition) ease,
+    opacity var(--page-transition) ease;
 }
 
 html[data-view="work"] .reel__track,
 html[data-view="about"] .reel__track {
   filter: blur(var(--reel-blur));
+  opacity: calc(1 - var(--reel-veil));
 }
 
 .reel {
@@ -397,10 +406,10 @@ main,
 }
 
 .photo img {
-  grid-column: 7 / span 4;
+  grid-column: 8 / span 2;
   justify-self: center;
   display: block;
-  width: var(--photo-size);
+  width: min(100%, max(0px, calc((100svh - 144px) * 2 / 3)));
   aspect-ratio: 2 / 3;
   object-fit: cover;
   background: var(--placeholder);
@@ -433,13 +442,21 @@ main,
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 599px), (max-height: 599px) {
   :root {
-    --reel-size: min(70%, 320px, 40svh);
+    --cols: 8;
+    --text-col: 1 / -1;
+    --fs: 12px;
+    --lh: 12px;
+  }
+}
+
+@media (orientation: portrait), (max-height: 599px) {
+  :root {
+    --reel-size: min(70%, 520px, 40svh);
     --reel-radius: 1.3;
     --reel-gap: 0.4;
     --reel-fit: 0;
-    --photo-size: min(40%, 220px, 26svh);
   }
 
   .col-left {
@@ -451,13 +468,13 @@ main,
   }
 
   .col-left > p:first-child {
-    grid-column: 1 / -1;
+    grid-column: var(--text-col);
     grid-row: 1;
   }
 
   .col-right,
   .stack {
-    grid-column: 1 / -1;
+    grid-column: var(--text-col);
     grid-row: 2;
   }
 
@@ -486,23 +503,6 @@ main,
     grid-column: 1 / -1;
   }
 
-  .photo img {
-    grid-column: 1 / -1;
-  }
-
-  .photo {
-    align-items: end;
-    padding-bottom: calc(var(--margin) + var(--fs-small) + var(--margin));
-  }
-
-  .about-text {
-    padding-top: calc(var(--margin) + var(--nav-height) + var(--margin));
-  }
-
-  .about-text > div {
-    grid-column: 1 / -1;
-  }
-
   html[data-view="home"] main,
   html[data-view="home"] .footer {
     mix-blend-mode: difference;
@@ -521,10 +521,102 @@ main,
   }
 }
 
+@media (orientation: portrait) {
+  .about-text {
+    inset: 0 0 auto 0;
+    height: calc(50svh - var(--lh) / 2);
+    padding-top: calc(var(--margin) + var(--nav-height) + var(--margin));
+  }
+
+  .about-text > div {
+    grid-column: var(--text-col);
+  }
+
+  .photo {
+    align-items: end;
+    padding-bottom: calc(var(--margin) + var(--fs-small) + var(--margin));
+  }
+
+  .photo img {
+    grid-column: 1 / -1;
+    width: min(100%, max(0px, calc((50svh - 70px - 5.5 * var(--lh)) * 2 / 3)));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 599px) {
+  :root {
+    --reel-fit: 1;
+  }
+
+  html[data-view="about"] main {
+    position: fixed;
+    inset: 0;
+    padding-top: 0;
+    align-content: center;
+    pointer-events: none;
+  }
+
+  html[data-view="about"] main a {
+    pointer-events: auto;
+  }
+
+  .col-left > p:first-child,
+  .stack {
+    grid-column: 1 / span 3;
+  }
+
+  .stack > [data-views="work"] {
+    margin-top: 0;
+  }
+
+  .col-right {
+    grid-column: 6 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .tagline-desktop {
+    display: inline;
+  }
+
+  .tagline-mobile {
+    display: none;
+  }
+
+  .about-text {
+    padding-top: 0;
+    align-items: center;
+  }
+
+  .about-text > div {
+    grid-column: 6 / -1;
+  }
+
+  .photo img {
+    grid-column: 4 / span 2;
+  }
+}
+
+html.center-about[data-view="about"] main {
+  position: fixed;
+  inset: 0;
+  padding-top: 0;
+  align-content: center;
+  pointer-events: none;
+}
+
+html.center-about[data-view="about"] main a {
+  pointer-events: auto;
+}
+
+html.center-about .about-text {
+  padding-top: 0;
+  align-items: center;
+}
+
 @media (pointer: coarse), (max-width: 1023px) {
-  .nav a,
   .footer a {
-    padding: 17px 6px;
-    margin: -17px -6px;
+    padding: 6px 10px;
+    margin: -6px -10px;
   }
 }
