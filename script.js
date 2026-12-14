@@ -33,7 +33,7 @@
   }
 
   function go(path) {
-    if (path === currentPath()) return;
+    if ((path.replace(/\/+$/, "") || "/") === currentPath()) return;
 
     if (useHash) {
       location.hash = path;
