@@ -163,8 +163,31 @@
     boost = clamp(boost + dy * CONFIG.wheelGain, CONFIG.maxBoost);
   }, { passive: true });
 
+  const TAP_SHOW_MS = 1500;
+  let tapStart = null, tapItem = null, tapTimer = null;
+
+  function showSoon(x, y) {
+    let top = null;
+    for (const el of items) {
+      const g = el._g;
+      if (!g || g.z < 50) continue;
+      if (Math.abs(x - g.x) <= g.hw && Math.abs(y - g.y) <= g.hh && (!top || g.z > top._g.z)) top = el;
+    }
+    clearTimeout(tapTimer);
+    if (tapItem && tapItem !== top) tapItem.classList.remove("is-hover");
+    tapItem = top && top.hasAttribute("data-soon") ? top : null;
+    if (!tapItem) return;
+    tapItem.classList.add("is-hover");
+    tapTimer = setTimeout(() => { tapItem.classList.remove("is-hover"); tapItem = null; }, TAP_SHOW_MS);
+  }
+
   let lastTouchY = null;
-  window.addEventListener("touchstart", (e) => { lastTouchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener("touchstart", (e) => {
+    lastTouchY = e.touches[0].clientY;
+    tapStart = e.touches.length === 1
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() }
+      : null;
+  }, { passive: true });
   window.addEventListener("touchmove", (e) => {
     const y = e.touches[0].clientY;
     if (lastTouchY !== null && isVisible() && isInteractive()) {
@@ -172,7 +195,16 @@
     }
     lastTouchY = y;
   }, { passive: true });
-  window.addEventListener("touchend", () => { lastTouchY = null; });
+  window.addEventListener("touchend", (e) => {
+    lastTouchY = null;
+    const t = e.changedTouches[0];
+    if (tapStart && t && isVisible() && isInteractive() &&
+        Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 10 &&
+        performance.now() - tapStart.t < 400) {
+      showSoon(t.clientX, t.clientY);
+    }
+    tapStart = null;
+  });
 
   let speed = reduceMotion.matches ? 0 : CONFIG.baseSpeed;
   let last = performance.now();
@@ -195,7 +227,16 @@
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener("resize", () => { if (measure()) render(performance.now()); });
+  window.addEventListener("touchend", (e) => {
+    lastTouchY = null;
+    const t = e.changedTouches[0];
+    if (tapStart && t && isVisible() && isInteractive() &&
+        Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 10 &&
+        performance.now() - tapStart.t < 400) {
+      showSoon(t.clientX, t.clientY);
+    }
+    tapStart = null;
+  });
 
   if (measure()) render(performance.now());
   requestAnimationFrame(frame);
