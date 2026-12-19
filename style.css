@@ -292,8 +292,6 @@ html.intro .footer {
   column-gap: var(--gap);
   padding-inline: var(--margin);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
 
 .reel__track {
